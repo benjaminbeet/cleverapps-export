@@ -5,9 +5,10 @@ Uppdatera Google Sheet "Länna Sport - CA Export" med försäljning från Clever
    - Om `ok` är false: skriv inget i arket. Avsluta med felet från `error` i klartext.
    - Om `warnings` inte är tom: ta med varningarna i slutrapporten.
 3. Arket: spreadsheetId `1Ho7TusOlsGiDnmzYzmn0Jd4G--rLQ7mAaznGDnU9Z04`, flik `Clever Apps`.
-   Kolumner A:G = Hämtad | Månad | Butik | Sum Fsg Ex kr | Sum Kostpris | Sum Brv kr | Brv%. En rad per månad.
+   Kolumner A:G = Hämtad | Månad | Butik | Sum Fsg Ex kr | Sum Kostpris | Sum Brv kr | Brv%.
+   Fliken kan ha rader för flera butiker. En rad per kombination av månad och butik.
    Läs `'Clever Apps'!A1:G300` med Google Sheets get_values.
-4. För varje rad i `rows`: hitta raden där kolumn B är `month` (YYYY-MM).
+4. För varje rad i `rows`: hitta raden där kolumn B är `month` (YYYY-MM) OCH kolumn C är `butik`. Rör aldrig rader för andra butiker.
    - Finns den: skriv över raden med update_values.
    - Finns den inte: skriv på första tomma raden efter sista ifyllda.
    Värden: [fetched, "'" + month, butik, fsg_ex, kostpris, brv_kr, brv_pct]. Apostrofen gör att månaden sparas som text.
