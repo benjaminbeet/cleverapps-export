@@ -67,8 +67,36 @@ def login(page):
 
 
 def open_report(page):
-    page.goto(f"{BASE}/#/analysis/userReports", wait_until="domcontentloaded")
-    page.get_by_role("link", name="Mina rapporter").click()
+    # Efter inloggningen skickar appen en stund senare vidare till Dashboard,
+    # och då kan den skriva över vår adress. Försök igen tills rapportsidan
+    # faktiskt visas, och ladda om sidan om vyn inte byts.
+    mina = page.get_by_role("link", name="Mina rapporter")
+    try:
+        page.wait_for_function("() => location.hash.includes('dashboard')", timeout=20_000)
+    except PwTimeout:
+        pass
+    for attempt in range(5):
+        page.goto(f"{BASE}/#/analysis/userReports", wait_until="domcontentloaded")
+        try:
+            mina.wait_for(timeout=20_000)
+            break
+        except PwTimeout:
+            page.reload(wait_until="domcontentloaded")
+            try:
+                mina.wait_for(timeout=20_000)
+                break
+            except PwTimeout:
+                continue
+    else:
+        fail("Kom inte fram till sidan Mina rapporter i CleverApps (appen stannade på Dashboard).")
+    # Vänta tills appens laddningssnurra är borta, annars fångar den klicket.
+    try:
+        page.wait_for_function(
+            "() => !document.querySelector('.load-spinner.loading')", timeout=180_000
+        )
+    except PwTimeout:
+        pass
+    mina.click(timeout=120_000)
     # Klicka på Visa-knappen i rätt rad. OBS: klick på själva raden öppnar
     # redigeringsrutan (Spara/Ta bort) – därför riktas klicket mot knappen.
     btn = page.locator(f"#report_{REPORT_ID} button", has_text="Visa")
