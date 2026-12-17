@@ -67,7 +67,10 @@ def login(page):
 
 
 def open_report(page):
-    page.goto(f"{BASE}/#/analysis/userReports", wait_until="domcontentloaded")
+    # Gå via menyn (Analys > Rapporter). Direkt-URL:en till
+    # #/analysis/userReports nekas ibland med "Du har inte tillåtelse".
+    page.get_by_text("Analys", exact=True).first.click()
+    page.get_by_text("Rapporter", exact=True).first.click()
     page.get_by_role("link", name="Mina rapporter").click()
     # Klicka på Visa-knappen i rätt rad. OBS: klick på själva raden öppnar
     # redigeringsrutan (Spara/Ta bort) – därför riktas klicket mot knappen.
