@@ -56,14 +56,34 @@ def login(page):
         fail("CA_USER och CA_PASSWORD saknas i miljön.")
 
     page.goto(f"{BASE}/#/login", wait_until="domcontentloaded")
+    # Vänta tills Angular-appen laddat klart, annars registreras inte
+    # inmatningen och Logga in-knappen förblir inaktiverad.
+    try:
+        page.wait_for_load_state("networkidle", timeout=30_000)
+    except PwTimeout:
+        pass
     page.get_by_placeholder("Företag").fill(company)
     page.get_by_placeholder("Användarnamn").fill(user)
     page.get_by_placeholder("Lösenord").fill(password)
+    try:
+        page.wait_for_function(
+            "() => { const b = document.querySelector('button[type=submit]'); return b && !b.disabled; }",
+            timeout=15_000,
+        )
+    except PwTimeout:
+        fail("Logga in-knappen förblev inaktiverad efter att fälten fyllts i.")
     page.get_by_role("button", name="Logga in").click()
     try:
         page.wait_for_function("() => !location.hash.includes('login')", timeout=30_000)
     except PwTimeout:
         fail("Inloggningen misslyckades (sidan stannade på inloggningen). Kontrollera användarnamn och lösenord.")
+    # Efter inloggning skickar appen vidare till dashboarden med fördröjning.
+    # Vänta in den, annars skriver omdirigeringen över nästa goto.
+    try:
+        page.wait_for_function("() => location.hash.includes('dashboard')", timeout=60_000)
+        page.wait_for_load_state("networkidle", timeout=30_000)
+    except PwTimeout:
+        pass
 
 
 def open_report(page):
