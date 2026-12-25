@@ -67,8 +67,18 @@ def login(page):
 
 
 def open_report(page):
-    page.goto(f"{BASE}/#/analysis/userReports", wait_until="domcontentloaded")
-    page.get_by_role("link", name="Mina rapporter").click()
+    # Efter inloggningen skickar appen med fördröjning vidare till Dashboard och
+    # kan då skriva över navigeringen hit. Försök igen tills sidan ligger kvar.
+    link = page.get_by_role("link", name="Mina rapporter")
+    for _ in range(4):
+        page.goto(f"{BASE}/#/analysis/userReports", wait_until="domcontentloaded")
+        try:
+            link.click(timeout=15_000)
+            break
+        except PwTimeout:
+            continue
+    else:
+        fail("Rapportsidan öppnades inte ('Mina rapporter' hittades inte).")
     # Klicka på Visa-knappen i rätt rad. OBS: klick på själva raden öppnar
     # redigeringsrutan (Spara/Ta bort) – därför riktas klicket mot knappen.
     btn = page.locator(f"#report_{REPORT_ID} button", has_text="Visa")
