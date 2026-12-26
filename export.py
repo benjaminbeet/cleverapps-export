@@ -67,6 +67,12 @@ def login(page):
 
 
 def open_report(page):
+    # Efter inloggning skickar CleverApps själv vidare till #/dashboard. Vänta in
+    # det, annars kan omdirigeringen kasta oss tillbaka från rapportsidan.
+    try:
+        page.wait_for_function("() => location.hash.includes('dashboard')", timeout=30_000)
+    except PwTimeout:
+        pass  # Ingen omdirigering: gå vidare till rapporten ändå.
     page.goto(f"{BASE}/#/analysis/userReports", wait_until="domcontentloaded")
     page.get_by_role("link", name="Mina rapporter").click()
     # Klicka på Visa-knappen i rätt rad. OBS: klick på själva raden öppnar
