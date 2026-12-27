@@ -67,8 +67,23 @@ def login(page):
 
 
 def open_report(page):
-    page.goto(f"{BASE}/#/analysis/userReports", wait_until="domcontentloaded")
-    page.get_by_role("link", name="Mina rapporter").click()
+    # Efter inloggningen skickar CleverApps vidare till dashboarden med viss
+    # fördröjning. Vänta in den, annars skriver den över navigeringen nedan.
+    try:
+        page.wait_for_function("() => location.hash.includes('dashboard')", timeout=15_000)
+    except PwTimeout:
+        pass
+    link = page.get_by_role("link", name="Mina rapporter")
+    for _ in range(4):
+        page.goto(f"{BASE}/#/analysis/userReports", wait_until="domcontentloaded")
+        try:
+            link.click(timeout=15_000)
+            page.locator(f"#report_{REPORT_ID}").wait_for(timeout=10_000)
+            break
+        except PwTimeout:
+            continue
+    else:
+        fail("Rapportlistan under 'Mina rapporter' öppnades inte efter fyra försök.")
     # Klicka på Visa-knappen i rätt rad. OBS: klick på själva raden öppnar
     # redigeringsrutan (Spara/Ta bort) – därför riktas klicket mot knappen.
     btn = page.locator(f"#report_{REPORT_ID} button", has_text="Visa")
