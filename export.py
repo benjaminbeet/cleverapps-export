@@ -67,8 +67,17 @@ def login(page):
 
 
 def open_report(page):
+    # Efter inloggningen skickar appen själv vidare till dashboarden. Vänta in
+    # det först, annars kan omdirigeringen skriva över navigeringen hit.
+    try:
+        page.wait_for_function("() => location.hash.includes('dashboard')", timeout=30_000)
+    except PwTimeout:
+        pass  # Annan startsida: försök öppna rapporterna ändå.
     page.goto(f"{BASE}/#/analysis/userReports", wait_until="domcontentloaded")
-    page.get_by_role("link", name="Mina rapporter").click()
+    try:
+        page.get_by_role("link", name="Mina rapporter").click()
+    except PwTimeout:
+        fail(f"Rapportsidan öppnades inte (hamnade på {page.url}).")
     # Klicka på Visa-knappen i rätt rad. OBS: klick på själva raden öppnar
     # redigeringsrutan (Spara/Ta bort) – därför riktas klicket mot knappen.
     btn = page.locator(f"#report_{REPORT_ID} button", has_text="Visa")
