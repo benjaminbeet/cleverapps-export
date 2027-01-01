@@ -64,6 +64,12 @@ def login(page):
         page.wait_for_function("() => !location.hash.includes('login')", timeout=30_000)
     except PwTimeout:
         fail("Inloggningen misslyckades (sidan stannade på inloggningen). Kontrollera användarnamn och lösenord.")
+    # Efter inloggning skickar appen vidare #/ -> #/dashboard. Navigerar man
+    # innan dess skriver omdirigeringen över rapportsidan.
+    try:
+        page.wait_for_function("() => location.hash.includes('dashboard')", timeout=30_000)
+    except PwTimeout:
+        fail("Startsidan laddades inte efter inloggningen.")
 
 
 def open_report(page):
